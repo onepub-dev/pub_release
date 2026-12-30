@@ -116,10 +116,10 @@ class ReleaseRunner {
                 ignoreWarnings: ignoreWarnings);
           });
 
-          runPostReleaseHooks(projectRootPath,
-              version: newVersion, dryrun: dryrun);
-
-          if (!success) {
+          if (success) {
+            runPostReleaseHooks(projectRootPath,
+                version: newVersion, dryrun: dryrun);
+          } else {
             printerr(red('The publish attempt failed.'));
           }
         });

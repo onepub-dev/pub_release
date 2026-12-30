@@ -25,7 +25,7 @@ import 'release_file_guard.dart';
 /// @Throwing(UnsupportedError)
 /// @Throwing(VersionException)
 
-Future<void> multiRelease(
+Future<bool> multiRelease(
   String pathToProjectRoot,
   VersionMethod versionMethod,
   sm.Version? passedVersion, {
@@ -87,6 +87,7 @@ All packages were skipped. Remove items from --skip-packages to continue.''');
 
     final taggedGitRoots = <String>{};
     String? sharedReleaseNotes;
+    var released = true;
     for (final package in selectedPackages) {
       print('');
       print(blue(centre('Releasing ${package.name}')));
@@ -129,6 +130,7 @@ All packages were skipped. Remove items from --skip-packages to continue.''');
               useGit: useGit));
       if (!success) {
         /// a dependency release failed so stop the release process.
+        released = false;
         break;
       }
 
@@ -136,6 +138,7 @@ All packages were skipped. Remove items from --skip-packages to continue.''');
 
       // addOverrides(package.path);
     }
+    return released;
   } on PubReleaseException catch (e) {
     printerr(red(e.message));
     exit(1);
