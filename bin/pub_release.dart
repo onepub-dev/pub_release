@@ -113,10 +113,13 @@ void main(List<String> args) async {
           .toList();
     }
 
+    final bool released;
     try {
       if (multi) {
-        await multiRelease(DartProject.fromPath(pwd).pathToProjectRoot,
-            versionMethod, parsedVersion,
+        released = await multiRelease(
+            DartProject.fromPath(pwd).pathToProjectRoot,
+            versionMethod,
+            parsedVersion,
             lineLength: lineLength,
             format: format,
             dryrun: dryrun,
@@ -132,7 +135,7 @@ void main(List<String> args) async {
         final runner = ReleaseRunner(pwd);
         final pubspecDetails = runner.checkPackage(autoAnswer: autoAnswer);
 
-        await runner.pubRelease(
+        released = await runner.pubRelease(
             pubSpecDetails: pubspecDetails,
             versionMethod: versionMethod,
             setVersion: parsedVersion,
@@ -154,6 +157,10 @@ void main(List<String> args) async {
       exit(1);
     }
     print('');
+    if (!released) {
+      /// The reason has already been reported.
+      exit(1);
+    }
     if (dryrun) {
       print(blue('Dry run suceeded. You packages are ready to release'));
     } else {
